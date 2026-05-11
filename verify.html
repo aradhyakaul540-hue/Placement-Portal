@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Verify OTP</title>
+
+<style>
+body {
+    font-family: Arial;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    background:#0a66c2;
+    color:white;
+}
+
+.box {
+    background:white;
+    color:black;
+    padding:30px;
+    border-radius:10px;
+    text-align:center;
+}
+input {
+    padding:10px;
+    margin:10px;
+    width:200px;
+}
+button {
+    padding:10px 20px;
+    background:#0a66c2;
+    color:white;
+    border:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Enter OTP</h2>
+    <input id="email" placeholder="Email"><br>
+    <input id="otp" placeholder="OTP"><br>
+    <button onclick="verify()">Verify</button>
+</div>
+
+<button onclick="resend()">Resend OTP</button>
+<p id="timer"></p>
+
+<script>
+
+async function verify() {
+
+    let res = await fetch("http://localhost:5000/api/auth/verify-otp", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+            email: email.value,
+            otp: otp.value
+        })
+    });
+
+    let msg = await res.text();
+
+    alert(msg);
+
+    if(res.ok){
+        location = "login.html";
+    }
+}
+
+let time = 300; // 5 min
+
+setInterval(() => {
+    time--;
+    document.getElementById("timer").innerText =
+        "Expires in: " + time + " sec";
+}, 1000);
+
+// RESEND
+async function resend() {
+    await fetch("http://localhost:5000/api/auth/resend-otp", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ email: email.value })
+    });
+
+    alert("OTP resent");
+}
+
+</script>
+
+</body>
+</html>

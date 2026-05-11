@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>TPO Panel</title>
+
+<style>
+body {
+    background:#141e30;
+    color:white;
+    font-family:Arial;
+}
+
+.table {
+    margin:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>All Applications</h1>
+<div id="data"></div>
+
+<script>
+async function loadApps() {
+    let res = await fetch("http://localhost:5000/api/student/jobs");
+    let data = await res.json();
+
+    data.forEach(d=>{
+        document.getElementById("data").innerHTML += `
+        <p>${d.title}</p>`;
+    });
+}
+
+loadApps();
+</script>
+
+</body>
+</html>

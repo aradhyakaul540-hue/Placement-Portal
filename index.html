@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Placement Portal</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    margin:0;
+    font-family:'Inter';
+    background:url("https://images.unsplash.com/photo-1522202176988-66273c2fd55f") no-repeat center center/cover;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* OVERLAY */
+.overlay{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+}
+
+/* CARD */
+.container{
+    position:relative;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(15px);
+    padding:50px;
+    border-radius:20px;
+    text-align:center;
+    color:white;
+    width:400px;
+    animation:fadeIn 1s ease;
+}
+
+/* ANIMATION */
+@keyframes fadeIn{
+from{opacity:0; transform:translateY(30px);}
+to{opacity:1;}
+}
+
+/* TITLE */
+h1{
+    font-family:'Poppins';
+    font-weight:800;
+    font-size:32px;
+    margin-bottom:10px;
+}
+
+p{
+    font-size:14px;
+    opacity:0.9;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+/* BUTTONS */
+.login{
+    background:#0a66c2;
+    color:white;
+}
+
+.register{
+    background:white;
+    color:#0a66c2;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+/* FOOTER */
+.footer{
+    margin-top:20px;
+    font-size:12px;
+    opacity:0.7;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+
+<div class="container">
+
+<h1>Placement Portal 🚀</h1>
+<p>Your gateway to dream jobs & campus placements</p>
+
+<button class="login" onclick="goLogin()">Login</button>
+<button class="register" onclick="goRegister()">Register</button>
+
+<div class="footer">
+Built for students • Companies • TPO
+</div>
+
+</div>
+
+<script>
+
+function goLogin(){
+    window.location = "login.html";
+}
+
+function goRegister(){
+    window.location = "register.html";
+}
+
+</script>
+
+</body>
+</html>

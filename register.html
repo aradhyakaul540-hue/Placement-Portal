@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:'Inter';
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:url("bg1.jpeg") no-repeat center/cover;
+}
+
+/* OVERLAY */
+body::before{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.65);
+}
+
+/* CARD */
+.card{
+    position:relative;
+    z-index:1;
+    width:400px;
+    padding:35px;
+    border-radius:18px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(18px);
+    box-shadow:0 10px 40px rgba(0,0,0,0.6);
+}
+
+/* TITLE */
+h2{
+    text-align:center;
+    color:white;
+    font-family:'Poppins';
+    margin-bottom:25px;
+}
+
+/* INPUT GROUP */
+.input-box{
+    position:relative;
+    margin-bottom:15px;
+}
+
+.input-box input,
+.input-box select{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:8px;
+    outline:none;
+    background:rgba(255,255,255,0.15);
+    color:white;
+    font-size:14px;
+}
+
+/* FLOAT LABEL */
+.input-box label{
+    position:absolute;
+    top:50%;
+    left:12px;
+    transform:translateY(-50%);
+    color:#ddd;
+    font-size:13px;
+    pointer-events:none;
+    transition:0.3s;
+}
+
+.input-box input:focus + label,
+.input-box input:not(:placeholder-shown) + label{
+    top:-6px;
+    font-size:11px;
+    color:#00d4ff;
+}
+
+/* SELECT FIX */
+select{
+    color:white;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:14px;
+    background:linear-gradient(45deg,#0a66c2,#00c6ff);
+    color:white;
+    border:none;
+    border-radius:8px;
+    font-weight:bold;
+    font-size:15px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+/* LOADER */
+.loader{
+    text-align:center;
+    color:#00d4ff;
+    margin-top:10px;
+    display:none;
+}
+
+/* FOOTER */
+.footer{
+    text-align:center;
+    margin-top:15px;
+    color:#aaa;
+    font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Create Account 🚀</h2>
+
+<div class="input-box">
+<input id="name" required placeholder=" ">
+<label>Full Name</label>
+</div>
+
+<div class="input-box">
+<input id="username" required placeholder=" ">
+<label>Username</label>
+</div>
+
+<div class="input-box">
+<input id="password" type="password" required placeholder=" ">
+<label>Password</label>
+</div>
+
+<div class="input-box">
+<input id="dob" type="date" required>
+</div>
+
+<div class="input-box">
+<input id="branch" placeholder=" ">
+<label>Branch</label>
+</div>
+
+<div class="input-box">
+<input id="year" placeholder=" ">
+<label>Year (1-4)</label>
+</div>
+
+<div class="input-box">
+<input id="mobile" placeholder=" ">
+<label>Mobile Number</label>
+</div>
+
+<div class="input-box">
+<input id="email" placeholder=" ">
+<label>Email</label>
+</div>
+
+<div class="input-box">
+<select id="role">
+<option value="student">Student</option>
+<option value="company">Company</option>
+<option value="tpo">TPO</option>
+</select>
+</div>
+
+<button onclick="register()">Register</button>
+
+<div class="loader" id="loader">Sending OTP...</div>
+
+<div class="footer">
+Already have account? Go to Login
+</div>
+
+</div>
+
+<script>
+
+async function register(){
+
+    // BASIC VALIDATION
+    if(!name.value || !username.value || !password.value || !email.value){
+        alert("Fill required fields ❗");
+        return;
+    }
+
+    loader.style.display="block";
+
+    let data = {
+        name:name.value,
+        username:username.value,
+        password:password.value,
+        dob:dob.value,
+        branch:branch.value,
+        year:year.value,
+        mobile:mobile.value,
+        email:email.value,
+        role:role.value
+    };
+
+    try{
+        let res = await fetch("http://localhost:5000/api/auth/register",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify(data)
+        });
+
+        let msg = await res.text();
+
+        loader.style.display="none";
+
+        alert(msg);
+        window.location="verify.html";
+
+    }catch(err){
+        loader.style.display="none";
+        alert("Server Error ❌");
+    }
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+
+<style>
+body {
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: linear-gradient(135deg,#0f2027,#2c5364);
+    font-family: Arial;
+}
+
+.card {
+    background: rgba(255,255,255,0.1);
+    padding:40px;
+    border-radius:15px;
+    backdrop-filter: blur(10px);
+    transform: rotateY(10deg);
+    transition:0.5s;
+}
+
+.card:hover {
+    transform: rotateY(0deg) scale(1.05);
+}
+
+input {
+    display:block;
+    margin:10px 0;
+    padding:10px;
+    width:250px;
+}
+
+button {
+    padding:10px;
+    width:100%;
+    background:#00c6ff;
+    border:none;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>Login</h2>
+
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+</div>
+
+<script>
+async function login() {
+
+    let res = await fetch("http://localhost:5000/api/auth/login", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+            username: username.value,
+            password: password.value
+        })
+    });
+
+    let data = await res.json();
+
+    // ✅ STORE DATA HERE
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("role", data.role);
+    localStorage.setItem("userId", data.userId);
+
+    // 👇 THIS IS THE LINE YOU ASKED ABOUT
+    localStorage.setItem("username", username.value);
+
+    // REDIRECT
+    if(data.role==="student") location="student/dashboard.html";
+    if(data.role==="company") location="company/dashboard.html";
+    if(data.role==="tpo") location="tpo/dashboard.html";
+}
+</script>
+
+</body>
+</html>

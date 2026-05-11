@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+
+<style>
+:root {
+    --bg:#f3f2ef;
+    --card:white;
+    --text:black;
+}
+
+.dark {
+    --bg:#121212;
+    --card:#1e1e1e;
+    --text:white;
+}
+
+body {
+    margin:0;
+    font-family:'Segoe UI';
+    background:var(--bg);
+    color:var(--text);
+}
+
+/* NAVBAR */
+.navbar {
+    display:flex;
+    justify-content:space-between;
+    padding:15px 40px;
+    background:#0a66c2;
+    color:white;
+}
+
+/* GRID */
+.container {
+    padding:20px 40px;
+}
+
+/* STATS */
+.stats {
+    display:grid;
+    grid-template-columns: repeat(3,1fr);
+    gap:20px;
+}
+
+.card {
+    background:var(--card);
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    text-align:center;
+}
+
+/* TABLE */
+table {
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+}
+
+th, td {
+    padding:10px;
+    border-bottom:1px solid #ccc;
+}
+
+button {
+    background:#dc3545;
+    color:white;
+    border:none;
+    padding:6px 10px;
+    border-radius:5px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+<h2>Admin Panel ⚡</h2>
+<div>
+<button onclick="toggleDark()">🌙</button>
+<button onclick="logout()">Logout</button>
+</div>
+</div>
+
+<div class="container">
+
+<!-- STATS -->
+<div class="stats">
+<div class="card">
+<h3 id="students">0</h3>
+<p>Students</p>
+</div>
+
+<div class="card">
+<h3 id="companies">0</h3>
+<p>Companies</p>
+</div>
+
+<div class="card">
+<h3 id="jobs">0</h3>
+<p>Jobs</p>
+</div>
+</div>
+
+<!-- STUDENTS -->
+<div class="card">
+<h3>All Students</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Branch</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="studentTable"></tbody>
+</table>
+</div>
+
+<!-- COMPANIES -->
+<div class="card">
+<h3>All Companies</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="companyTable"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+
+// DARK MODE
+function toggleDark(){
+    document.body.classList.toggle("dark");
+}
+
+// LOGOUT
+function logout(){
+    localStorage.clear();
+    location="../login.html";
+}
+
+// LOAD STATS
+async function loadStats(){
+    let res = await fetch("http://localhost:5000/api/admin/stats");
+    let data = await res.json();
+
+    students.innerText = data.students;
+    companies.innerText = data.companies;
+    jobs.innerText = data.jobs;
+}
+
+// LOAD USERS
+async function loadUsers(){
+
+    // STUDENTS
+    let s = await fetch("http://localhost:5000/api/admin/students");
+    let studentsData = await s.json();
+
+    let html = "";
+    studentsData.forEach(u=>{
+        html += `
+        <tr>
+        <td>${u.name}</td>
+        <td>${u.email}</td>
+        <td>${u.branch}</td>
+        <td><button onclick="deleteUser(${u.id})">Delete</button></td>
+        </tr>`;
+    });
+    studentTable.innerHTML = html;
+
+    // COMPANIES
+    let c = await fetch("http://localhost:5000/api/admin/companies");
+    let compData = await c.json();
+
+    let html2 = "";
+    compData.forEach(u=>{
+        html2 += `
+        <tr>
+        <td>${u.name}</td>
+        <td>${u.email}</td>
+        <td><button onclick="deleteUser(${u.id})">Delete</button></td>
+        </tr>`;
+    });
+    companyTable.innerHTML = html2;
+}
+
+// DELETE USER
+async function deleteUser(id){
+    await fetch(`http://localhost:5000/api/admin/delete/${id}`, {
+        method:"DELETE"
+    });
+
+    alert("User Deleted ❌");
+    loadUsers();
+}
+
+// INIT
+loadStats();
+loadUsers();
+
+</script>
+
+</body>
+</html>

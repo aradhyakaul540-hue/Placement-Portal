@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ultra Pro Dashboard</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+
+<style>
+:root {
+    --bg:#f3f2ef;
+    --card:white;
+    --text:black;
+}
+
+.dark {
+    --bg:#121212;
+    --card:#1e1e1e;
+    --text:white;
+}
+
+body{
+    margin:0;
+    font-family:'Segoe UI';
+    background:var(--bg);
+    color:var(--text);
+}
+
+/* 3D BACKGROUND */
+#bgCanvas{
+    position:fixed;
+    width:100%;
+    height:100%;
+    z-index:-1;
+}
+
+/* NAVBAR */
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    padding:15px 40px;
+    background:#0a66c2;
+    color:white;
+}
+
+/* GRID */
+.container{
+    display:grid;
+    grid-template-columns:1fr 2fr 1fr;
+    gap:20px;
+    padding:20px 50px;
+}
+
+/* CARD */
+.card{
+    background:var(--card);
+    border-radius:12px;
+    padding:15px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.15);
+}
+
+/* BANNER */
+.banner{
+    height:120px;
+    background:url("https://images.unsplash.com/photo-1503264116251-35a269479413") center/cover;
+    border-radius:10px 10px 0 0;
+}
+
+/* AVATAR */
+#avatarBox{
+    width:90px;
+    height:90px;
+    margin:auto;
+    position:relative;
+}
+
+#avatarBox img,
+#avatarInitials{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    position:absolute;
+}
+
+#avatarInitials{
+    background:#0a66c2;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:30px;
+    font-weight:bold;
+}
+
+/* DRAG DROP */
+#dropZone{
+    border:2px dashed #0a66c2;
+    padding:15px;
+    text-align:center;
+    border-radius:10px;
+    margin-top:10px;
+    cursor:pointer;
+}
+
+/* JOB */
+.job{
+    padding:10px;
+    border-bottom:1px solid #ccc;
+}
+.job:hover{
+    background:rgba(0,0,0,0.05);
+}
+
+/* SKILL */
+.skill{
+    background:#0a66c2;
+    color:white;
+    padding:5px 10px;
+    border-radius:20px;
+    margin:3px;
+    display:inline-block;
+}
+
+/* BUTTON */
+button{
+    background:#0a66c2;
+    color:white;
+    border:none;
+    padding:8px 12px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+/* NOTIFICATION */
+.notification{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:#0a66c2;
+    color:white;
+    padding:10px;
+    border-radius:8px;
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="navbar">
+<h2>Placement Portal 🚀</h2>
+<div>
+<button onclick="toggleDark()">🌙</button>
+<button onclick="logout()">Logout</button>
+</div>
+</div>
+
+<div class="container">
+
+<!-- LEFT -->
+<div>
+
+<div class="card">
+<div class="banner"></div>
+
+<div style="text-align:center;margin-top:-45px;">
+
+<div id="avatarBox">
+<img id="profilePic" style="display:none;">
+<div id="avatarInitials"></div>
+</div>
+
+<h3 id="name"></h3>
+<p id="branch"></p>
+<p id="email"></p>
+<p id="year"></p>
+
+<div id="dropZone">Drag & Drop Photo 📸</div>
+<input type="file" id="photo" hidden>
+
+<input type="file" id="cv">
+<button onclick="uploadCV()">Upload CV</button>
+
+</div>
+</div>
+
+<div class="card">
+<h4>Skills</h4>
+<input id="skillInput">
+<button onclick="addSkill()">Add</button>
+<div id="skillList"></div>
+</div>
+
+</div>
+
+<!-- CENTER -->
+<div>
+<div class="card">
+<h3>Jobs Feed</h3>
+<div id="jobs"></div>
+</div>
+</div>
+
+<!-- RIGHT -->
+<div>
+<div class="card">
+<h4>Tips</h4>
+<p>Complete profile 🚀</p>
+</div>
+</div>
+
+</div>
+
+<div id="notify" class="notification"></div>
+
+<script>
+
+let userId = localStorage.getItem("userId");
+
+// DARK MODE
+function toggleDark(){
+document.body.classList.toggle("dark");
+}
+
+// NOTIFICATION
+function notify(msg){
+let n=document.getElementById("notify");
+n.innerText=msg;
+n.style.display="block";
+setTimeout(()=>n.style.display="none",3000);
+}
+
+// PROFILE
+async function loadProfile(){
+try{
+let res=await fetch(`http://localhost:5000/api/student/profile/${userId}`);
+let user=await res.json();
+
+name.innerText=user.name;
+branch.innerText=user.branch;
+email.innerText=user.email;
+year.innerText="Year: "+user.year;
+
+setAvatar(user);
+loadSkills(user.skills);
+}catch(e){
+console.error(e);
+notify("Error loading profile");
+}
+}
+
+// AVATAR
+function setAvatar(user){
+let img=document.getElementById("profilePic");
+let init=document.getElementById("avatarInitials");
+
+if(user.photo){
+img.src="http://localhost:5000/"+user.photo.replace(/\\/g,"/");
+img.style.display="block";
+init.style.display="none";
+}else{
+let initials=user.name?.split(" ").map(n=>n[0]).join("").toUpperCase() || "U";
+init.innerText=initials;
+img.style.display="none";
+init.style.display="flex";
+}
+}
+
+// DRAG DROP
+const dropZone=document.getElementById("dropZone");
+const fileInput=document.getElementById("photo");
+
+dropZone.onclick=()=>fileInput.click();
+
+dropZone.addEventListener("drop",e=>{
+e.preventDefault();
+uploadFile(e.dataTransfer.files[0]);
+});
+
+dropZone.addEventListener("dragover",e=>e.preventDefault());
+
+fileInput.addEventListener("change",()=>{
+uploadFile(fileInput.files[0]);
+});
+
+async function uploadFile(file){
+let form=new FormData();
+form.append("photo",file);
+form.append("user_id",userId);
+
+await fetch("http://localhost:5000/api/student/upload-photo",{
+method:"POST",
+body:form
+});
+
+notify("Photo Updated 🚀");
+loadProfile();
+}
+
+// CV
+async function uploadCV(){
+let file=document.getElementById("cv").files[0];
+
+let form=new FormData();
+form.append("cv",file);
+form.append("user_id",userId);
+
+await fetch("http://localhost:5000/api/student/upload-cv",{
+method:"POST",
+body:form
+});
+
+notify("CV Uploaded 📄");
+}
+
+// SKILLS
+function loadSkills(skills){
+let list=document.getElementById("skillList");
+list.innerHTML="";
+if(skills){
+skills.split(",").forEach(s=>{
+list.innerHTML+=`<span class="skill">${s}</span>`;
+});
+}
+}
+
+async function addSkill(){
+let skill=skillInput.value;
+
+await fetch("http://localhost:5000/api/student/skills",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({user_id:userId,skills:skill})
+});
+
+notify("Skill Added 💡");
+loadProfile();
+}
+
+// JOBS
+async function loadJobs(){
+try{
+let res=await fetch("http://localhost:5000/api/student/jobs");
+let jobs=await res.json();
+
+let html="";
+jobs.forEach(j=>{
+html+=`
+<div class="job">
+<h4>${j.title}</h4>
+<p>${j.company}</p>
+<button onclick="apply(${j.id})">Apply</button>
+</div>`;
+});
+document.getElementById("jobs").innerHTML=html;
+}catch(e){
+notify("Error loading jobs");
+}
+}
+
+// APPLY
+async function apply(id){
+await fetch("http://localhost:5000/api/student/apply",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({user_id:userId,job_id:id})
+});
+
+notify("Applied 🚀");
+}
+
+// LOGOUT
+function logout(){
+localStorage.clear();
+location="../login.html";
+}
+
+// INIT
+loadProfile();
+loadJobs();
+
+/* 3D BACKGROUND */
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById("bgCanvas"),alpha:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+const geo=new THREE.BufferGeometry();
+const count=1000;
+const pos=new Float32Array(count*3);
+
+for(let i=0;i<count*3;i++){
+pos[i]=(Math.random()-0.5)*10;
+}
+
+geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+
+const mat=new THREE.PointsMaterial({size:0.02,color:0x0a66c2});
+const mesh=new THREE.Points(geo,mat);
+
+scene.add(mesh);
+camera.position.z=3;
+
+function animate(){
+requestAnimationFrame(animate);
+mesh.rotation.y+=0.001;
+renderer.render(scene,camera);
+}
+animate();
+
+/* SOCKET */
+const socket = io("http://localhost:5000");
+socket.emit("join", userId);
+
+socket.on("notification",(msg)=>{
+notify(msg);
+});
+</script>
+
+</body>
+</html>

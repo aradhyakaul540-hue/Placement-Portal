@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Company Dashboard</title>
+
+<style>
+body {
+    background:#232526;
+    color:white;
+    font-family:Arial;
+}
+
+.card {
+    margin:50px;
+    padding:30px;
+    background:#414345;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>Post Job</h2>
+
+<input id="title" placeholder="Job Title">
+<input id="company" placeholder="Company Name">
+<textarea id="desc"></textarea>
+
+<button onclick="postJob()">Post</button>
+</div>
+
+<script>
+async function postJob() {
+    await fetch("http://localhost:5000/api/company/post-job", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+            title:title.value,
+            company:company.value,
+            description:desc.value
+        })
+    });
+
+    alert("Job Posted!");
+}
+</script>
+
+</body>
+</html>
